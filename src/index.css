@@ -1,0 +1,204 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap");
+/* --- 1. DESIGN SYSTEM VARIABLES --- */
+:root {
+  /* Midnight Cinematic Palette */
+  --bg-obsidian: #09090b;
+  --bg-surface: #18181b;
+  --bg-surface-hover: #27272a;
+
+  --text-primary: #fafafa;
+  --text-muted: #a1a1aa;
+
+  --accent-blue: #3b82f6; /* Blue premium baru kita */
+  --accent-gold: #f59e0b;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+
+  /* Typography */
+  --font-heading: "Outfit", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+/* --- 2. GLOBAL RESET & BASE STYLES --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+/* --- 3. MOVIE GRID & BASIC CARD LAYOUT --- */
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 2rem;
+  padding: 0 5%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.movie-card {
+  background-color: var(--bg-surface);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  position: relative;
+
+  /* 👇 THE TOTAL FIX: Paksa kartu agar lurus vertikal sempurna (No skew, no rotate) 👇 */
+  transform: none;
+
+  /* Gunakan transform untuk animasi hover saja */
+  transition:
+    transform 0.3s ease-out,
+    border-color 0.3s ease-out,
+    box-shadow 0.3s ease-out;
+}
+
+.movie-card:hover {
+  /* 👇 THE FIX: Animasi hover yang level dan premium (Cuma geser ke atas dan scale) 👇 */
+  transform: translateY(-8px) scale(1.05);
+
+  border-color: var(--accent-gold); /* Blue Glow */
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+}
+
+.movie-poster {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  background-color: var(--bg-surface-hover);
+  transition: opacity 0.3s ease; /* Sedikit redup saat hover */
+}
+
+/* --- 4. THE FIX: HOVER OVERLAY (Poin 3) --- */
+/* --- 4. THE FIX: HOVER OVERLAY (Poin 3) --- */
+.movie-card-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 320px; /* 👈 KUNCINYA DI SINI: Samakan persis dengan tinggi poster! */
+
+  /* Gradasi hitam hanya di bagian bawah poster agar teks terbaca */
+  background: linear-gradient(
+    to top,
+    rgba(9, 9, 11, 1) 0%,
+    rgba(9, 9, 11, 0.2) 70%,
+    transparent 100%
+  );
+
+  padding: 1.2rem;
+  display: flex;
+  align-items: flex-end; /* Dorong teks ke bagian bawah area poster */
+
+  /* Awalnya agak turun sedikit dan transparan */
+  transform: translateY(15px);
+  transition:
+    transform 0.3s ease-out,
+    opacity 0.3s ease-out;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1; /* 👈 Pastikan overlay ada di atas gambar */
+}
+
+/* Tampilkan overlay saat card di-hover */
+.movie-card:hover .movie-card-overlay {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Redupkan poster sedikit saat hover agar overlay terlihat pop-out */
+.movie-card:hover .movie-poster {
+  opacity: 0.5;
+}
+
+/* Teks overview di dalam overlay */
+.movie-overview-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+
+  /* THE FIX: Batasi teks maksimal 3 baris */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- 5. SKELETON ANIMATION --- */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface) 25%,
+    #27272a 50%,
+    var(--bg-surface) 75%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: 12px;
+}
+
+.movie-row {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  padding: 2rem 5% 3.5rem 5%;
+  margin-top: -0.3rem;
+
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 5%; /* Memastikan saat kamu nge-scroll, berhentinya pas di garis 5% */
+}
+
+/* Menyembunyikan scrollbar bawah agar terlihat seperti Native App */
+.movie-row::-webkit-scrollbar {
+  display: none;
+}
+.movie-row {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Memodifikasi ukuran MovieCard HANYA ketika ia berada di dalam movie-row */
+.movie-row .movie-card {
+  width: 220px; /* 👈 THE FIX: Ubah min-width menjadi width mutlak! */
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+/* Saat di layar HP, perkecil sedikit lebarnya */
+@media (max-width: 600px) {
+  .movie-row .movie-card {
+    width: 160px; /* 👈 THE FIX: Ubah juga di versi mobile */
+  }
+}
